@@ -1,6 +1,8 @@
 # Reproductions for three bugs in `@mastra/evals` code scorers
 
-Each script uses only the published packages (`@mastra/evals` 1.10.11, `@mastra/core` 1.85.0). No LLM calls, no API key. Tested on Node 22 and 24.
+All three are fixed upstream. The maintainers merged [#31162](https://github.com/mastra-ai/mastra/pull/31162) (tone), [#31165](https://github.com/mastra-ai/mastra/pull/31165) (textual difference) and [#31167](https://github.com/mastra-ai/mastra/pull/31167) (content similarity) on November 23 and 24, 2026.
+
+The scripts below reproduce the bugs on the versions that had them. Each script uses only the published packages (`@mastra/evals` 1.10.11, `@mastra/core` 1.85.0). No LLM calls, no API key. Tested on Node 22 and 24.
 
 ```bash
 npm install
