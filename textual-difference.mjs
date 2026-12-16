@@ -11,6 +11,7 @@ const cases = [
   ['a b c', 'a b d'],
 ];
 
+let bug = false;
 for (const [input, output] of cases) {
   const result = await scorer.run(
     createAgentTestRun({
@@ -18,5 +19,11 @@ for (const [input, output] of cases) {
       output: [createTestMessage({ role: 'assistant', content: output, id: 'a' })],
     }),
   );
-  console.log(`${JSON.stringify(input).padEnd(30)} -> ${JSON.stringify(output).padEnd(30)} score=${result.score.toFixed(2)}  changes=${result.preprocessStepResult.changes}`);
+  const { changes } = result.preprocessStepResult;
+  console.log(`${JSON.stringify(input).padEnd(30)} -> ${JSON.stringify(output).padEnd(30)} score=${result.score.toFixed(2)}  changes=${changes}`);
+  // Every pair differs, so every pair must report at least one change.
+  if (changes === 0) bug = true;
 }
+
+console.log(bug ? 'bug present' : 'fixed');
+process.exitCode = bug ? 1 : 0;

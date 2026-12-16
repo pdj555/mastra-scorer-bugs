@@ -7,6 +7,7 @@ const pairs = [
   ['a b c d', 'abcd'],
 ];
 
+let bug = false;
 for (const ignoreWhitespace of [true, false]) {
   const scorer = createContentSimilarityScorer({ ignoreCase: true, ignoreWhitespace });
   for (const [input, output] of pairs) {
@@ -17,5 +18,10 @@ for (const ignoreWhitespace of [true, false]) {
       }),
     );
     console.log(`ignoreWhitespace=${String(ignoreWhitespace).padEnd(5)} ${JSON.stringify(input).padEnd(10)} vs ${JSON.stringify(output).padEnd(9)} score=${result.score.toFixed(2)}`);
+    // With whitespace counted, texts that differ only in spaces must not score 1.
+    if (!ignoreWhitespace && result.score === 1) bug = true;
   }
 }
+
+console.log(bug ? 'bug present' : 'fixed');
+process.exitCode = bug ? 1 : 0;

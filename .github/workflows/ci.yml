@@ -1,0 +1,55 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 14 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  # On the pinned versions, every script must report its bug and exit 1.
+  bugs-reproduce:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - name: Each script reports its bug
+        run: |
+          for f in tone textual-difference content-similarity; do
+            set +e; out=$(node "$f.mjs"); code=$?; set -e
+            echo "$out"
+            test "$code" -eq 1 && test "$(echo "$out" | tail -1)" = "bug present"
+          done
+
+  # On the releases with the upstream fixes, every script must exit 0.
+  fixes-hold:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - run: npm install --no-save @mastra/evals@1.10.14 @mastra/core@1.89.0
+      - name: Each script reports fixed
+        run: |
+          for f in tone textual-difference content-similarity; do
+            node "$f.mjs"
+          done
